@@ -5,3 +5,8 @@ node_modules/
 .DS_Store
 artifacts/
 dist/
+
+var/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

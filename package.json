@@ -1,14 +1,27 @@
 {
-  "name": "fiesta-bonita-web",
+  "name": "fiesta-idea",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/serve.mjs",
+    "dev": "node --env-file-if-exists=.env scripts/serve.mjs",
     "test": "node scripts/check.mjs",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "start": "node --env-file-if-exists=.env scripts/serve.mjs",
+    "test:admin": "node scripts/check-admin.mjs",
+    "test:responsive": "node scripts/check-responsive.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "multer": "^2.5.0",
+    "sharp": "^0.35.5"
+  },
+  "engines": {
+    "node": ">=24.0.0"
   }
 }

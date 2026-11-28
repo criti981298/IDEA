@@ -1,61 +1,104 @@
-# Fiesta IDEA · Página pública
+# Fiesta IDEA · Web y administración móvil
 
-Sitio de eventos infantiles basado en la propuesta entregada. HTML, CSS y JavaScript modular, sin framework ni compilación. Esta etapa incluye exclusivamente la web pública; la app y su administración no se implementaron.
+El proyecto contiene dos interfaces separadas: la página para las familias y un panel privado instalable para el equipo. Comparten únicamente el contenido publicado mediante una API. El panel ya guarda en el servidor; no utiliza localStorage para simular una base de datos.
 
-## Abrir en tu computadora
+## Iniciar
 
-Requiere Node.js 20 o superior:
+Requiere Node.js 24 o superior.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Visita http://localhost:4173. Las páginas deben abrirse desde el servidor, no haciendo doble clic en los HTML, porque utilizan módulos JavaScript.
+- Página: http://localhost:4173
+- Panel: http://localhost:4173/admin/
+- Primer acceso: usuario **admin**, contraseña **12345**, según lo solicitado.
 
-## Qué incluye
+La contraseña inicial se cifra con scrypt en la base de datos. No está en el JavaScript del navegador. Puedes cambiarla en **Mi cuenta**; la nueva clave debe tener al menos 8 caracteres y cierra las otras sesiones. La clave inicial solo se aplica al crear una base nueva: reiniciar no restablece las contraseñas ni borra las publicaciones.
 
-- Inicio con servicios, paquetes y próximos eventos.
-- Nosotros, valores y proceso para organizar una celebración.
-- Paquetes filtrables y preguntas frecuentes.
-- Calendario mensual, filtros por fecha y categoría, detalles de eventos y estado vacío.
-- Álbumes de fotos con visor, navegación y filtros.
-- Videos con portada y reproducción nativa. Estado de espera cuando todavía no hay videos.
-- Noticias, consejos y promociones con lectura en ventana modal.
-- Contacto y cotización: validación, paquete preseleccionado, preparación y copia del mensaje, enlace a WhatsApp cuando esté configurado.
-- Menú móvil, navegación por teclado, ventanas con Escape y devolución del foco, etiquetas accesibles, movimiento reducido y metadatos por página.
+## Desde el celular
 
-## Personalizar
+| Apartado | Funciones |
+| --- | --- |
+| Resumen | Contadores, accesos para publicar, duración de videos y movimientos recientes |
+| Eventos | Crear, editar, publicar, ocultar, eliminar; fecha, horario, lugar, portada, descripción y estado (incluidos Cancelado y Pospuesto) |
+| Fotos | Crear álbumes, subir varias imágenes, quitar fotografías del álbum, elegir portada, cambiar categoría y publicar |
+| Videos | Subir desde el dispositivo, procesar a MP4, verificar duración real, generar portada, reemplazar portada y publicar |
+| Paquetes | Nombre, descripción, fotografía, precio o texto de cotización, elementos incluidos y destacado |
+| Noticias y promociones | Imagen, categoría, título, resumen y contenido |
+| Mi empresa | Nombre, logo, teléfono, WhatsApp, correo, cobertura, horario, Instagram, fotografías y textos de inicio e historia |
+| Archivos | Ver imágenes y videos subidos y eliminar archivos que ya no se usan |
+| Mi cuenta | Cambiar contraseña y consultar la instalación de la app |
 
-1. En `assets/js/config.js`, cambia nombre, WhatsApp (código de país y solo dígitos), teléfono, correo, cobertura, dirección, horario e Instagram. `demo: true` muestra la franja de demostración.
-2. En `assets/js/data.js`, reemplaza los paquetes, eventos, álbumes y noticias de ejemplo. Las fechas se escriben como `AAAA-MM-DD`; los eventos admiten estado, horario y ubicación.
-3. Reemplaza las fotos locales en `assets/img/` por las de la empresa con permiso de publicación. Consulta `assets/img/CREDITOS.md` para las imágenes de referencia.
-4. Para videos, agrega objetos en el arreglo `videos`: `{id, title, category, poster, src, minutes}`. `src` puede ser un archivo local o una URL HTTPS directa de video compatible con el navegador. El catálogo muestra un máximo de 10 videos y 50 minutos acumulados; la duración declarada debe coincidir con la real. La carga, el procesamiento y la verificación en servidor corresponden a la futura app.
-5. Revisa textos de marca en `main.js` y títulos/descripciones de cada HTML con el nombre definitivo.
+En celular, **Más** abre Paquetes, Noticias, Mi empresa, Archivos y Mi cuenta. En computadora aparecen en la barra lateral.
 
-El sitio no almacena solicitudes ni envía correos. El visitante revisa el mensaje y lo envía por WhatsApp. Sin número configurado, puede copiarlo. No hay base de datos, autenticación ni sincronización con la futura app. Los datos están separados de la interfaz para facilitar esa integración posterior.
+Cada publicación tiene un estado **Borrador / Publicado**. Guarda para aplicar los cambios; los borradores no se exponen en la API pública. Al abrir o actualizar la web, se carga el contenido vigente del servidor. El campo **Orden de aparición** permite colocar primero los números menores.
 
-## Verificación
+Videos: máximo **10 registros y 50 minutos acumulados**, contando borradores para que el límite no pueda eludirse ocultando publicaciones. El servidor calcula la duración desde el archivo, sin confiar en lo que envíe el navegador. Cada video admite hasta 200 MB; se convierte a MP4 H.264/AAC. Las imágenes admiten hasta 12 MB y se normalizan como JPEG. Si el dispositivo produce un HEIC que no es compatible con la instalación de Sharp, exporta la foto como JPG. Procesar un video puede tardar; el panel muestra el progreso y después la preparación. Los archivos subidos sin guardar una publicación permanecen en Archivos y se pueden limpiar desde ahí.
+
+Eliminar una publicación no elimina automáticamente sus archivos, para evitar borrar imágenes reutilizadas. El servidor impide eliminar un archivo que aún se usa en otra publicación o en los datos de la empresa.
+
+## Instalar sin APK
+
+1. Publica el proyecto en un dominio con **HTTPS**.
+2. Abre `https://tu-dominio.com/admin/` en el celular.
+3. Android: menú de Chrome → **Instalar aplicación** / **Agregar a pantalla principal**. Cuando el navegador lo permite, el botón del panel abre la instalación.
+4. iPhone: abre el panel en **Safari**, toca **Compartir** y después **Agregar a pantalla de inicio**.
+5. Entra con tu usuario. El icono abre solo el panel, en modo independiente de la página pública.
+
+`localhost` permite probar el service worker en esta computadora. La dirección `localhost` de un celular se refiere al propio teléfono: no sirve para entrar a la computadora. Para revisar en la misma red puedes iniciar con `HOST=0.0.0.0` y abrir la IP de la computadora; la instalación completa de la PWA requiere HTTPS (o un entorno seguro equivalente).
+
+El service worker tiene alcance `/admin/`. Guarda únicamente la interfaz estática para poder abrir una pantalla explicativa sin conexión. **No almacena credenciales, sesiones, respuestas de la API ni contenido privado en caché.** Para entrar, subir archivos o guardar necesitas conexión. El panel no anuncia un cambio como guardado hasta recibir confirmación del servidor.
+
+## Arquitectura y separación
+
+- `admin/`: pantallas privadas, manifest, iconos y service worker de la PWA.
+- `assets/js/admin/main.js` y `assets/css/admin.css`: interfaz de administración, separada de los estilos públicos.
+- `server/`: autenticación, sesiones, API, validación y procesamiento de medios.
+- `database/schema.sql`: esquema aplicado automáticamente al arrancar.
+- `var/fiesta.sqlite`: base persistente de usuarios, sesiones, contenido, metadatos de archivos y actividad.
+- `var/uploads/`: fotografías, MP4 y portadas. `var/tmp/` contiene las subidas mientras se procesan.
+- `assets/js/api.js`: lectura pública de contenido publicado.
+- `assets/js/data.js` y `config.js`: contenido inicial; se importan una sola vez al crear la base. Después los cambios se hacen en el panel.
+
+`var/` está excluido de Git y de los paquetes de distribución. No lo elimines: contiene la información y los archivos reales. Puedes cambiar su ubicación con `DATA_DIR`. Para una copia de seguridad sencilla, detén el servidor y copia la carpeta completa `var/`, incluyendo la base y uploads. Para restaurar, coloca la copia en `DATA_DIR` con el servidor detenido.
+
+La API exige sesión en las operaciones privadas, cookies HttpOnly/SameSite, token CSRF y origen coincidente para escribir. Los intentos fallidos de acceso se limitan por usuario e IP. Los hashes de sesión se guardan en la base y caducan a las 12 horas. Las modificaciones verifican la versión del registro para evitar sobreescribir cambios de otra sesión. La URL privada no sustituye estas comprobaciones: están en el servidor.
+
+Referencias de implementación: [Multer](https://expressjs.com/en/resources/middleware/multer/), [scrypt de Node.js](https://nodejs.org/api/crypto.html#cryptoscryptpassword-salt-keylen-options-callback) y [caché de PWA en MDN](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching).
+
+## Pruebas
 
 ```sh
-npx playwright install chromium
+npx playwright install chromium webkit
+npm run test:admin
 npm test
 ```
 
-Comprueba las ocho páginas, imágenes y enlaces internos, vistas de 320, 390, 768 y 1440 píxeles, filtros, calendario, detalles, álbumes, noticias, formulario y menú móvil. Las capturas se guardan en `artifacts/`. Ejecuta las pruebas sin otro servidor usando el puerto 4173.
+`test:admin` usa un servidor, base de datos y archivos temporales separados: no cambia el acceso ni las publicaciones reales. Comprueba autenticación, CSRF, origen, persistencia, CRUD, borradores, cambios simultáneos, archivos, video real, límites, contraseña y controles táctiles en Chromium y WebKit. Revisa las nueve pantallas del panel en 320, 390, 768, 1024 y 1440 px, además del manifest, service worker y apertura sin conexión.
 
-## Publicación
+`npm test` revisa la web pública y sus interacciones. Usa el puerto 4173; si está ocupado puedes ejecutar en PowerShell `$env:PORT='4175'` antes de la prueba. `npm run test:responsive` comprueba la web pública en diez anchos con ambos motores y requiere el servidor en ejecución. Las capturas se guardan en `artifacts/`.
 
-Ejecuta `npm run build` y publica el directorio `dist/`. El paquete contiene únicamente la página pública y sus recursos; excluye la estructura de la app, las pruebas y las dependencias. En Cloudflare Pages usa proyecto sin framework, comando de compilación `npm run build` y directorio de salida `dist`. No se requieren credenciales, D1, R2 o Stream para esta versión.
+## Publicar
 
-Antes del lanzamiento faltan los datos definitivos del negocio, fotografías, videos, eventos reales, revisión del aviso de privacidad, dominio y alojamiento. Quita la franja de demostración y la etiqueta `robots` con `noindex` de los HTML cuando el contenido esté confirmado.
+```sh
+npm run build
+```
 
-`admin/`, `database/` y `functions/` son la estructura inicial de una etapa futura. No hay autenticación en el panel inicial: no lo uses para información privada y exclúyelo del despliegue público. `_headers` impide su indexación, pero no restringe su acceso.
+`dist/` incluye página, panel y servidor. En el alojamiento:
 
-## Logo de la empresa
+```sh
+npm ci --omit=dev
+npm start
+```
 
-Original: `personalizacion/marca/icono.jpeg`. Copia pública: `assets/img/logo-fiesta-idea.jpeg`, conservada completa y sin recortes. Se usa en encabezados, pies, Nosotros, página 404, favicon, icono de acceso directo y metadatos para compartir. La ruta del logo está centralizada en `assets/js/config.js`. Al publicar con dominio definitivo, completa `og:image` y `twitter:image` con la URL absoluta para compatibilidad con las redes sociales.
+Necesita un alojamiento compatible con **Node.js 24, procesos de FFmpeg y disco persistente**. Esta versión completa ya no puede alojarse exclusivamente en Cloudflare Pages estático; trasladarla a Pages Functions/D1/R2/Stream requeriría un adaptador adicional. No se ha desplegado ningún servicio externo desde este proyecto.
 
-## Adaptación móvil e iconos
+Copia `.env.example` como `.env` o configura las variables en tu proveedor. Detrás de un proxy HTTPS, configura `PUBLIC_URL`, `TRUST_PROXY=1`, `COOKIE_SECURE=1`, `HOST=0.0.0.0`, `PORT` y un `DATA_DIR` persistente fuera del directorio que se reemplaza en cada despliegue. Aumenta el límite de subida del proxy a 200 MB y su tiempo de espera para permitir procesar videos. El sitio usa un solo proceso de servidor y procesa un video a la vez.
 
-Los iconos se dibujan como SVG en `assets/js/icons.js`, sin emojis del sistema. Las fuentes DM Sans y Lora se sirven localmente desde `assets/fonts/`, con sus licencias. `assets/css/responsive.css` ajusta tamaños fluidos, tarjetas, controles táctiles, formularios de 16 px (para evitar el zoom automático al escribir en iPhone), menú, calendario y visores. Pruebas adicionales: `node scripts/check-responsive.mjs`, con el servidor local en ejecución. Requieren Chromium y WebKit: `npx playwright install chromium webkit`.
+Antes de abrirlo a clientes: cambia la contraseña inicial en Mi cuenta, confirma datos y materiales del negocio y revisa el aviso de privacidad. Desactiva la franja de muestra desde Mi empresa. Cuando esté listo para indexarse, retira la etiqueta `robots` con `noindex` de los HTML públicos. La administración y la API mantienen `noindex` desde el servidor.
+
+## Identidad visual
+
+El logo original proviene de `personalizacion/marca/icono.jpeg`; se conserva en `assets/img/logo-fiesta-idea.jpeg`. Los iconos de instalación son derivados del mismo logo. Las fuentes locales incluyen sus licencias. La web mantiene los controles funcionales en SVG y no usa emojis decorativos. El logo original contiene su propia marca visible “Dola AI”, que no se ha retocado.
