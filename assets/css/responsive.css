@@ -200,3 +200,5 @@ em{font-family:'Lora',Georgia,serif}
  .album-info{align-items:start}.album-open{font-size:11px;margin-top:23px}
  .contact-item{margin-top:22px}
 }
+
+.stream-player{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px}

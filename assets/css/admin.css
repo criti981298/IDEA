@@ -23,3 +23,5 @@ dialog{border:1px solid var(--line);background:var(--paper);color:var(--ink);bor
 }
 @media(max-width:359px){#workspace{padding-inline:14px}.app-header{padding-inline:15px}.user-badge{display:none}.login-intro{padding-inline:22px}.login-panel{padding-inline:22px}.login-intro h1{font-size:31px}.quick-action{padding:16px 12px}.quick-action strong{font-size:13px}.quick-action small{font-size:10px}.page-title h1{font-size:27px}.bottom-nav{padding-inline:6px}.bottom-nav a,.bottom-nav button{font-size:11px}.record-actions{gap:14px}.panel{padding:20px}.media-card{padding:0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+.media-card>iframe{display:block;border:0;width:100%;aspect-ratio:16/9}.pending-video{min-height:190px;display:flex;align-items:center;justify-content:center;gap:18px;flex-direction:column;background:var(--sage)}

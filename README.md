@@ -1,5 +1,7 @@
 # Fiesta IDEA · Web y administración móvil
 
+**Cloudflare Pages:** la compilación `npm run build` ahora prepara el backend nativo con D1, R2 y la integración de Stream. Sigue [CLOUDFLARE.md](./CLOUDFLARE.md) para conectar los recursos de tu cuenta; subir HTML a Pages por sí solo no habilita el login. La alternativa Node se genera con `npm run build:node` en `dist-node/`.
+
 El proyecto contiene dos interfaces separadas: la página para las familias y un panel privado instalable para el equipo. Comparten únicamente el contenido publicado mediante una API. El panel ya guarda en el servidor; no utiliza localStorage para simular una base de datos.
 
 ## Iniciar
@@ -15,7 +17,7 @@ npm run dev
 - Panel: http://localhost:4173/admin/
 - Primer acceso: usuario **admin**, contraseña **12345**, según lo solicitado.
 
-La contraseña inicial se cifra con scrypt en la base de datos. No está en el JavaScript del navegador. Puedes cambiarla en **Mi cuenta**; la nueva clave debe tener al menos 8 caracteres y cierra las otras sesiones. La clave inicial solo se aplica al crear una base nueva: reiniciar no restablece las contraseñas ni borra las publicaciones.
+La contraseña inicial se guarda como hash en la base de datos: scrypt en Node y PBKDF2 mediante Web Crypto en Cloudflare. No está en el JavaScript del navegador. Puedes cambiarla en **Mi cuenta**; la nueva clave debe tener al menos 8 caracteres y cierra las otras sesiones. La clave inicial solo se aplica al crear una base nueva: reiniciar no restablece las contraseñas ni borra las publicaciones.
 
 ## Desde el celular
 
@@ -82,22 +84,13 @@ npm test
 
 ## Publicar
 
-```sh
-npm run build
-```
+Para **Cloudflare Pages**, utiliza `npm run build`, salida `dist`, y conecta D1 como `DB` y R2 como `MEDIA`. Las instrucciones completas y los ajustes de videos están en [CLOUDFLARE.md](./CLOUDFLARE.md). Los recursos se crean y enlazan en tu propia cuenta; el código no los contrata ni los activa automáticamente.
 
-`dist/` incluye página, panel y servidor. En el alojamiento:
+Para un **servidor Node**, ejecuta `npm run build:node`. La salida `dist-node/` contiene la página, panel y servidor. En ese alojamiento ejecuta `npm ci --omit=dev` y `npm start`, usando Node.js 24 y un `DATA_DIR` persistente fuera del directorio que se reemplaza al desplegar. Detrás de un proxy HTTPS configura `PUBLIC_URL`, `TRUST_PROXY=1`, `COOKIE_SECURE=1`, `HOST=0.0.0.0` y `PORT`.
 
-```sh
-npm ci --omit=dev
-npm start
-```
+D1/R2 y SQLite/disco local son entornos de datos distintos. Un despliegue nuevo no reinicia la base existente ni las contraseñas, pero cambiar de backend no migra automáticamente tus publicaciones anteriores.
 
-Necesita un alojamiento compatible con **Node.js 24, procesos de FFmpeg y disco persistente**. Esta versión completa ya no puede alojarse exclusivamente en Cloudflare Pages estático; trasladarla a Pages Functions/D1/R2/Stream requeriría un adaptador adicional. No se ha desplegado ningún servicio externo desde este proyecto.
-
-Copia `.env.example` como `.env` o configura las variables en tu proveedor. Detrás de un proxy HTTPS, configura `PUBLIC_URL`, `TRUST_PROXY=1`, `COOKIE_SECURE=1`, `HOST=0.0.0.0`, `PORT` y un `DATA_DIR` persistente fuera del directorio que se reemplaza en cada despliegue. Aumenta el límite de subida del proxy a 200 MB y su tiempo de espera para permitir procesar videos. El sitio usa un solo proceso de servidor y procesa un video a la vez.
-
-Antes de abrirlo a clientes: cambia la contraseña inicial en Mi cuenta, confirma datos y materiales del negocio y revisa el aviso de privacidad. Desactiva la franja de muestra desde Mi empresa. Cuando esté listo para indexarse, retira la etiqueta `robots` con `noindex` de los HTML públicos. La administración y la API mantienen `noindex` desde el servidor.
+Antes de abrirlo a clientes, cambia la contraseña inicial en Mi cuenta y confirma los materiales y datos del negocio. Retira `noindex` de los HTML públicos cuando estés listo para su indexación.
 
 ## Identidad visual
 

@@ -1,10 +1,13 @@
-import {cp,mkdir} from 'node:fs/promises';
+import {cp,mkdir,rm,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
-const root=new URL('../',import.meta.url),output=new URL('../dist/',import.meta.url);
-await mkdir(output,{recursive:true});
-for(const file of ['index.html','nosotros.html','servicios.html','eventos.html','galeria.html','videos.html','promociones.html','contacto.html','404.html','_headers','assets','admin','server','database','manifest.webmanifest','package.json','package-lock.json','.env.example','README.md']){
- await cp(new URL(file,root),new URL(file,output),{recursive:true});
-}
-await mkdir(new URL('scripts/',output),{recursive:true});
-await cp(new URL('scripts/serve.mjs',root),new URL('scripts/serve.mjs',output));
-console.log(`Web + panel + servidor preparados en ${fileURLToPath(output)}. Requiere Node.js 24 y almacenamiento persistente; ejecutar npm ci --omit=dev y npm start.`);
+import path from 'node:path';
+import {build} from 'esbuild';
+const root=fileURLToPath(new URL('../',import.meta.url)),output=path.resolve(root,'dist');
+// Solo se limpia la salida generada dentro de este proyecto; nunca datos persistentes.
+if(path.relative(root,output)!=='dist')throw new Error('Directorio de salida no válido.');
+console.log('Preparando la salida generada:',output);
+await rm(output,{recursive:true,force:true});await mkdir(output,{recursive:true});
+for(const file of ['index.html','nosotros.html','servicios.html','eventos.html','galeria.html','videos.html','promociones.html','contacto.html','404.html','_headers','assets','admin','manifest.webmanifest'])await cp(path.join(root,file),path.join(output,file),{recursive:true});
+await build({entryPoints:[path.join(root,'cloudflare/worker.js')],outfile:path.join(output,'_worker.js'),bundle:true,format:'esm',platform:'browser',target:'es2022',legalComments:'none'});
+await writeFile(path.join(output,'_routes.json'),JSON.stringify({version:1,include:['/*'],exclude:['/assets/*']},null,2));
+console.log('Cloudflare Pages preparado: dist/. Conecta los enlaces DB (D1) y MEDIA (R2) en el panel de Cloudflare.');

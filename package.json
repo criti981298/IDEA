@@ -9,10 +9,16 @@
     "build": "node scripts/build.mjs",
     "start": "node --env-file-if-exists=.env scripts/serve.mjs",
     "test:admin": "node scripts/check-admin.mjs",
-    "test:responsive": "node scripts/check-responsive.mjs"
+    "test:responsive": "node scripts/check-responsive.mjs",
+    "build:node": "node scripts/build-node.mjs",
+    "dev:cloudflare": "wrangler dev --config cloudflare/wrangler.local.jsonc",
+    "test:cloudflare": "node scripts/check-cloudflare.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.56.0"
+    "@playwright/test": "^1.56.0",
+    "esbuild": "^0.28.2",
+    "miniflare": "^5.20261127.0-beta",
+    "wrangler": "^4.169.0"
   },
   "dependencies": {
     "express": "^5.3.0",
