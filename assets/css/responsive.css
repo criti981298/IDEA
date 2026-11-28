@@ -174,3 +174,29 @@ em{font-family:'Lora',Georgia,serif}
 @supports(padding:max(0px)){body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}footer{padding-bottom:max(22px,env(safe-area-inset-bottom))}}
 @media(max-width:600px){.hero-art:before{right:8px;transform:rotate(3deg)}}
 @media(min-width:601px) and (max-width:1100px){.hero-art:before{right:8px;transform:rotate(3deg)}}
+/* Acabado editorial: identidad mediante fotografía, color y tipografía. */
+.service-index{display:block;width:42px;margin-bottom:25px;padding-bottom:12px;border-bottom:1px solid currentColor;color:var(--purple);font-size:13px;font-weight:600;letter-spacing:1px;line-height:1}
+.small-pill{border:0;border-radius:0;padding:0 0 10px;border-bottom:1px solid var(--line);font-size:11px}
+.hero-note{padding-left:14px;border-left:2px solid #d8cde4;min-height:35px}
+.floating-note{transform:none;border:1px solid var(--line);box-shadow:0 8px 26px #4430440c;padding:20px 24px}
+.photo-tag{transform:none}
+.ribbon>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;max-width:1280px;margin:auto;padding:20px 0}
+.ribbon span{display:block;font-size:12px;text-align:center;line-height:1.5;color:var(--ink);padding:0 18px;border-right:1px solid #d9cfe2}
+.ribbon span:last-child{border:0}
+.check-list li{display:block;padding-left:12px;border-left:2px solid #e4dcea}
+.check-list li:before{display:none;content:none}
+.album-open{font-size:12px;white-space:nowrap;color:var(--purple);padding-bottom:2px;border-bottom:1px solid #c6b8d6}
+.contact-item{display:block;border-bottom:1px solid var(--line);padding-bottom:18px}
+.text-link{gap:0}.text-link:hover{text-decoration:underline;text-underline-offset:4px}
+.service-bottom{font-size:12px}.hero-actions .text-link{border-bottom:1px solid #c6b8d6;padding-bottom:3px}
+@media(max-width:600px){
+ .small-pill{font-size:10px;padding-bottom:8px}
+ .floating-note{padding:17px 20px}
+ .ribbon>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 0;padding:19px 14px}
+ .ribbon span{font-size:11px;padding:0 8px}
+ .ribbon span:nth-child(2){border:0}
+ .service-index{margin-bottom:22px}
+ .hero-actions .text-link{justify-self:center;align-self:center;padding:8px 0 3px;min-height:40px}
+ .album-info{align-items:start}.album-open{font-size:11px;margin-top:23px}
+ .contact-item{margin-top:22px}
+}
